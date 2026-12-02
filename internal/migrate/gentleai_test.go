@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dicapower/rubio-ia/internal/assets"
 	"github.com/dicapower/rubio-ia/internal/backup"
 )
 
@@ -174,5 +175,23 @@ func TestInvalidSettingsAreLeftAlone(t *testing.T) {
 	}
 	if get(t, settings) != "{ not json" || !strings.Contains(out.String(), "settings left alone") {
 		t.Errorf("invalid settings were modified: %s", out.String())
+	}
+}
+
+// Rubio-IA's own commands are called sdd-* too. Migrating away from Gentle-AI
+// must remove its skills and leave ours, or it would undo a fresh setup.
+func TestMigrationNeverRemovesOurOwnSDDSkills(t *testing.T) {
+	home, _, _ := fixture(t)
+	ours := filepath.Join(home, ".claude", "skills", "sdd-explore")
+	put(t, filepath.Join(ours, "SKILL.md"), "---\nname: sdd-explore\n---\n"+assets.SkillMarker+"\n")
+	var out bytes.Buffer
+	if err := GentleAI(home, Options{Yes: true, Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if !exists(ours) {
+		t.Error("the migration deleted a skill that Rubio-IA installed")
+	}
+	if exists(filepath.Join(home, ".claude", "skills", "sdd-init")) {
+		t.Error("the Gentle-AI skill should have been removed")
 	}
 }

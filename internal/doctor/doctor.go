@@ -108,9 +108,15 @@ func outdated(a agent.Agent, text string, s, e int) bool {
 	if err != nil {
 		return false
 	}
-	// Only judge skills for someone who installed them (rubio-plan is the one
-	// every install has; --no-skills leaves it out).
-	plan, err := os.ReadFile(filepath.Join(a.SkillsDir(), "rubio-plan", "SKILL.md"))
+	// A skill left under a name from before the sdd-* commands is out of date.
+	for _, name := range assets.LegacySkills {
+		if raw, err := os.ReadFile(filepath.Join(a.SkillsDir(), name, "SKILL.md")); err == nil && strings.Contains(string(raw), assets.SkillMarker) {
+			return true
+		}
+	}
+	// Only judge the rest for someone who installed the skills at all
+	// (sdd-plan is the one every install has; --no-skills leaves it out).
+	plan, err := os.ReadFile(filepath.Join(a.SkillsDir(), "sdd-plan", "SKILL.md"))
 	if err != nil || !strings.Contains(string(plan), assets.SkillMarker) {
 		return false
 	}

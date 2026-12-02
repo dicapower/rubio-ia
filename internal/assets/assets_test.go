@@ -46,7 +46,7 @@ func TestSkillsStaySmallAndMarked(t *testing.T) {
 }
 
 // The phase commands are for the user to type. Hidden from the model they cost
-// no context in sessions that never use them; only rubio-plan may be listed.
+// no context in sessions that never use them; only sdd-plan may be listed.
 func TestPhaseCommandsAreHiddenFromTheModel(t *testing.T) {
 	skills, err := Skills()
 	if err != nil {
@@ -54,10 +54,10 @@ func TestPhaseCommandsAreHiddenFromTheModel(t *testing.T) {
 	}
 	for name, content := range skills {
 		hidden := strings.Contains(content, "\ndisable-model-invocation: true\n")
-		if name == "rubio-plan" && hidden {
-			t.Error("rubio-plan must stay visible so the agent can pick it for large changes")
+		if name == "sdd-plan" && hidden {
+			t.Error("sdd-plan must stay visible so the agent can pick it for large changes")
 		}
-		if name != "rubio-plan" && !hidden {
+		if name != "sdd-plan" && !hidden {
 			t.Errorf("%s must set disable-model-invocation: true", name)
 		}
 	}

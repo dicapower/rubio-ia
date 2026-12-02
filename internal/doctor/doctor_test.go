@@ -100,7 +100,7 @@ func TestOutdatedInstallIsReported(t *testing.T) {
 	}
 
 	// A skill that the new version ships but the old one did not.
-	if err := os.RemoveAll(filepath.Join(home, ".claude", "skills", "rubio-verify")); err != nil {
+	if err := os.RemoveAll(filepath.Join(home, ".claude", "skills", "sdd-verify")); err != nil {
 		t.Fatal(err)
 	}
 	if !has(Run(home), Warn, "older than this rubio") {
@@ -133,5 +133,20 @@ func TestNoSkillsInstallIsNotOutdated(t *testing.T) {
 	}
 	if has(Run(home), Warn, "older than this rubio") {
 		t.Error("someone who skipped the skills must not be told to install them")
+	}
+}
+
+func TestOldRubioSkillsAreReportedAsOutdated(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := install.Setup(home, install.Options{Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	put(t, filepath.Join(home, ".claude", "skills", "rubio-plan", "SKILL.md"), "old\n<!-- rubio-ia:skill -->\n")
+	if !has(Run(home), Warn, "older than this rubio") {
+		t.Error("a skill under a pre-sdd name should be reported")
 	}
 }

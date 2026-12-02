@@ -1,10 +1,10 @@
 ---
-name: rubio-plan
-description: Plan and deliver large or risky changes in five short phases (explore, propose, spec and tasks, apply, verify). Use for new features, migrations, security, data or money changes, or anything that touches many files. Not for small edits.
+name: sdd-plan
+description: Spec-driven flow for large or risky changes, in five short phases (explore, propose, spec and tasks, apply, verify). Use for new features, migrations, security, data or money changes, or anything that touches many files. Not for small edits.
 ---
 <!-- rubio-ia:skill -->
 
-# rubio-plan
+# sdd-plan
 
 Use this only when the change is large or risky. For anything smaller, follow the working agreement and skip it.
 
@@ -12,10 +12,12 @@ Name the change with a short slug (`add-billing-export`). Call it `<change>` bel
 
 ## Where artifacts go
 
-- If the noah tools are available: `mem_save` with topic `plan/<change>/<phase>`. The same topic revises the note, so a phase can be redone without clutter.
+- If the noah tools are available: `mem_save` with topic `sdd/<change>/<phase>`. The same topic revises the note, so a phase can be redone without clutter.
 - Otherwise: one file, `docs/plans/<change>.md`, with one section per phase.
 
-Before starting, `mem_search` for `plan/<change>` in case work already exists, and resume from the last finished phase.
+Before starting, `mem_search` for `sdd/<change>` in case work already exists, and resume from the last finished phase. Notes from rubio 0.2 sit under `plan/<change>`.
+
+To run one phase at a time, the user types `/sdd-explore <change>`, `/sdd-propose`, `/sdd-spec`, `/sdd-apply` or `/sdd-verify`.
 
 ## Phases
 
@@ -35,4 +37,4 @@ For security, data, money or irreversible changes, hand the diff and the accepta
 
 ## Close
 
-Save a short summary under `plan/<change>/summary`: decision, what changed, how it was verified, and anything left open.
+Save a short summary under `sdd/<change>/summary`: decision, what changed, how it was verified, and anything left open.

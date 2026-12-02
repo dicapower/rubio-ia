@@ -16,7 +16,7 @@ Truth
 Size the work
 - Small (one place, easy to undo): do it, verify, report.
 - Medium (several files or a real choice): give a plan in at most five lines, then do it. Pause only at a real fork.
-- Large or risky (new feature, data, security, money, many files): use the `rubio-plan` skill.
+- Large or risky (new feature, data, security, money, many files): use the `sdd-plan` skill.
 
 Safety
 - Never read, print or commit secrets (.env files, keys, tokens).

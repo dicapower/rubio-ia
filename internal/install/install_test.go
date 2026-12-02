@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dicapower/rubio-ia/internal/assets"
 	"github.com/dicapower/rubio-ia/internal/backup"
 )
 
@@ -48,7 +49,7 @@ func TestSetupKeepsUserTextAndIsIdempotent(t *testing.T) {
 	if !strings.Contains(got, "Spain") {
 		t.Error("the language rule was not applied")
 	}
-	for _, name := range []string{"rubio-plan", "rubio-explore", "rubio-propose", "rubio-spec", "rubio-apply", "rubio-verify"} {
+	for _, name := range []string{"sdd-plan", "sdd-explore", "sdd-propose", "sdd-spec", "sdd-apply", "sdd-verify"} {
 		if !exists(filepath.Join(home, ".claude", "skills", name, "SKILL.md")) {
 			t.Errorf("skill %s not installed", name)
 		}
@@ -86,7 +87,7 @@ func TestRemoveRestoresOriginalAndRestoreUndoes(t *testing.T) {
 	if get(t, claude) != orig {
 		t.Errorf("remove did not restore the original:\n%q", get(t, claude))
 	}
-	for _, name := range []string{"rubio-plan", "rubio-explore", "rubio-verify"} {
+	for _, name := range []string{"sdd-plan", "sdd-explore", "sdd-verify"} {
 		if exists(filepath.Join(home, ".claude", "skills", name)) {
 			t.Errorf("skill %s not removed", name)
 		}
@@ -140,7 +141,7 @@ func TestDryRunWritesNothing(t *testing.T) {
 
 func TestUserSkillWithSameNameIsNotOverwritten(t *testing.T) {
 	home := t.TempDir()
-	skill := filepath.Join(home, ".claude", "skills", "rubio-plan", "SKILL.md")
+	skill := filepath.Join(home, ".claude", "skills", "sdd-plan", "SKILL.md")
 	put(t, skill, "my own skill")
 	var out bytes.Buffer
 	if err := Setup(home, Options{Skills: true}, &out); err != nil {
@@ -202,5 +203,34 @@ func TestSetupKeepsInstalledLanguage(t *testing.T) {
 	}
 	if get(t, filepath.Join(home, ".claude", "CLAUDE.md")) == first {
 		t.Error("an explicit --lang must still win")
+	}
+}
+
+// Version 0.2 installed rubio-* skills. Setup replaces them by the sdd-* ones
+// without leaving two copies, and never touches a skill the user wrote.
+func TestSetupRemovesOldRubioSkills(t *testing.T) {
+	home := t.TempDir()
+	skills := filepath.Join(home, ".claude", "skills")
+	put(t, filepath.Join(skills, "rubio-plan", "SKILL.md"), "old\n"+assets.SkillMarker+"\n")
+	put(t, filepath.Join(skills, "rubio-verify", "SKILL.md"), "old\n"+assets.SkillMarker+"\n")
+	put(t, filepath.Join(skills, "rubio-spec", "SKILL.md"), "my own skill")
+	var out bytes.Buffer
+	if err := Setup(home, Options{Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if exists(filepath.Join(skills, "rubio-plan")) || exists(filepath.Join(skills, "rubio-verify")) {
+		t.Errorf("old skills were left behind: %s", out.String())
+	}
+	if get(t, filepath.Join(skills, "rubio-spec", "SKILL.md")) != "my own skill" {
+		t.Error("a user skill with an old name was touched")
+	}
+	if !exists(filepath.Join(skills, "sdd-plan", "SKILL.md")) {
+		t.Error("the new skills were not installed")
+	}
+	if _, err := backup.Restore(home, ""); err != nil {
+		t.Fatal(err)
+	}
+	if !exists(filepath.Join(skills, "rubio-plan", "SKILL.md")) {
+		t.Error("restore did not bring the old skill back")
 	}
 }

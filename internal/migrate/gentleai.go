@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/dicapower/rubio-ia/internal/assets"
 	"github.com/dicapower/rubio-ia/internal/backup"
 	"github.com/dicapower/rubio-ia/internal/block"
 )
@@ -226,7 +227,18 @@ func sddPaths(home string) []string {
 	var out []string
 	for _, p := range patterns {
 		m, _ := filepath.Glob(p)
-		out = append(out, m...)
+		for _, path := range m {
+			if !isOurSkill(path) {
+				out = append(out, path)
+			}
+		}
 	}
 	return out
+}
+
+// isOurSkill is true for the sdd-* skills Rubio-IA itself installs. They share
+// a name prefix with Gentle-AI's, so only the ownership marker tells them apart.
+func isOurSkill(dir string) bool {
+	raw, err := os.ReadFile(filepath.Join(dir, "SKILL.md"))
+	return err == nil && strings.Contains(string(raw), assets.SkillMarker)
 }

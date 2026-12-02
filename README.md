@@ -6,7 +6,7 @@
 
 A short working agreement for your coding agent, in about 470 tokens.
 
-Rubio-IA writes one small block into the global instructions of Claude Code and Cursor: be direct, verify before claiming, size the work, never touch secrets, and use [noah](https://github.com/dicapower/noah) for memory when it is installed. It has no persona and no tone of its own. For large or risky changes it adds one skill, `rubio-plan`: plan, approve, build, verify.
+Rubio-IA writes one small block into the global instructions of Claude Code and Cursor: be direct, verify before claiming, size the work, never touch secrets, and use [noah](https://github.com/dicapower/noah) for memory when it is installed. It has no persona and no tone of its own. For large or risky changes it adds one skill, `sdd-plan`: plan, approve, build, verify.
 
 Go, standard library only. No network, no telemetry, no cgo. Apache-2.0, DICA POWER OÜ. [Español](README.es.md)
 
@@ -106,12 +106,12 @@ Restart your agent after `setup` so it reloads its instructions.
 |---|---|
 | `~/.claude/CLAUDE.md` | the core, inside `<!-- rubio-ia:core -->` markers; your own text is never touched |
 | `~/.cursor/rules/rubio-ia.mdc` | the same core as an always-on rule |
-| `~/.claude/skills/rubio-*/`, `~/.cursor/skills/rubio-*/` | the planning skill and its five phase commands (skip them with `--no-skills`) |
+| `~/.claude/skills/sdd-*/`, `~/.cursor/skills/sdd-*/` | the planning skill and its five phase commands (skip them with `--no-skills`) |
 | `~/.rubio-ia/backups/` | the files `rubio` touched, the last ten changes |
 
 A skill with the same name that you wrote yourself is never overwritten or removed.
 
-## rubio-plan
+## sdd-plan
 
 Small changes are just done. Medium ones get a plan of at most five lines. Large or risky ones follow explore, propose (you approve before anything is built), spec and tasks, apply, verify. High-risk changes get an independent review with a findings list and at most one correction round. Notes go to noah when available, otherwise to `docs/plans/<change>.md`.
 
@@ -121,13 +121,13 @@ To run one phase at a time, type the command with the name of the change:
 
 | Command | Phase | Saved in noah as |
 |---|---|---|
-| `/rubio-explore <change>` | read the code, no edits | `plan/<change>/explore` |
-| `/rubio-propose <change>` | goal, scope, approach, risks; waits for your approval | `plan/<change>/propose` |
-| `/rubio-spec <change>` | acceptance criteria and ordered tasks | `plan/<change>/spec` |
-| `/rubio-apply <change>` | do the tasks, tick each one | `plan/<change>/spec` |
-| `/rubio-verify <change>` | check the criteria with evidence, close | `plan/<change>/verify`, `plan/<change>/summary` |
+| `/sdd-explore <change>` | read the code, no edits | `sdd/<change>/explore` |
+| `/sdd-propose <change>` | goal, scope, approach, risks; waits for your approval | `sdd/<change>/propose` |
+| `/sdd-spec <change>` | acceptance criteria and ordered tasks | `sdd/<change>/spec` |
+| `/sdd-apply <change>` | do the tasks, tick each one | `sdd/<change>/spec` |
+| `/sdd-verify <change>` | check the criteria with evidence, close | `sdd/<change>/verify`, `sdd/<change>/summary` |
 
-Each command does its phase and stops, then names the next one. They are hidden from the model, so they cost no context in sessions that do not use them; `rubio-plan` stays visible so the agent can pick it for large changes.
+Each command does its phase and stops, then names the next one. They are hidden from the model, so they cost no context in sessions that do not use them; `sdd-plan` stays visible so the agent can pick it for large changes.
 
 ## Coming from Gentle-AI
 
@@ -137,7 +137,7 @@ rubio migrate gentle-ai            # prints the plan, changes nothing
 rubio migrate gentle-ai --yes      # applies it, with a backup
 ```
 
-It removes the Gentle-AI blocks from `CLAUDE.md`, unsets the Gentleman output style and deletes its Cursor rule. Add `--skills` to also remove the `sdd-*` skills, agents and commands, and `--plugins` to disable the Engram plugin. Your other skills stay. `~/.gentle-ai` is not touched; if it holds old backups (they can be gigabytes and include chat history), `doctor` tells you their size and you decide.
+It removes the Gentle-AI blocks from `CLAUDE.md`, unsets the Gentleman output style and deletes its Cursor rule. Add `--skills` to also remove the `sdd-*` skills, agents and commands, and `--plugins` to disable the Engram plugin. Rubio-IA's own `sdd-*` skills are recognised by their marker and stay. Your other skills stay. If Gentle-AI's `sdd-*` skills were in the way, `setup` told you it skipped them: after migrating, run `rubio setup` again. `~/.gentle-ai` is not touched; if it holds old backups (they can be gigabytes and include chat history), `doctor` tells you their size and you decide.
 
 ## Limits
 

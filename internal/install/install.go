@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/dicapower/rubio-ia/internal/agent"
@@ -106,7 +107,30 @@ func Setup(home string, o Options, out io.Writer) error {
 		if !o.Skills {
 			continue
 		}
-		for name, content := range skills {
+		for _, name := range assets.LegacySkills {
+			dir := filepath.Join(a.SkillsDir(), name)
+			cur, err := readOptional(filepath.Join(dir, "SKILL.md"))
+			if err != nil {
+				return err
+			}
+			if !strings.Contains(cur, assets.SkillMarker) {
+				continue
+			}
+			if o.DryRun {
+				fmt.Fprintf(out, "%s: would remove the old skill %s (renamed to sdd-*)\n", a.Name, name)
+				continue
+			}
+			if err := sess.Add(dir); err != nil {
+				return err
+			}
+			if err := os.RemoveAll(dir); err != nil {
+				return fmt.Errorf("remove %s: %w", dir, err)
+			}
+			changed = true
+			fmt.Fprintf(out, "%s: old skill %s removed (renamed to sdd-*)\n", a.Name, name)
+		}
+		for _, name := range sortedKeys(skills) {
+			content := skills[name]
 			dir := filepath.Join(a.SkillsDir(), name)
 			file := filepath.Join(dir, "SKILL.md")
 			cur, err := readOptional(file)
@@ -184,7 +208,7 @@ func Remove(home string, names []string, dryRun bool, out io.Writer) error {
 			fmt.Fprintf(out, "%s: core removed from %s\n", a.Name, path)
 		}
 
-		for name := range skills {
+		for _, name := range append(sortedKeys(skills), assets.LegacySkills...) {
 			dir := filepath.Join(a.SkillsDir(), name)
 			cur, err := readOptional(filepath.Join(dir, "SKILL.md"))
 			if err != nil {
@@ -254,4 +278,13 @@ func coreLang(asked, installed string) string {
 		}
 	}
 	return "auto"
+}
+
+func sortedKeys(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }

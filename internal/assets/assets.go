@@ -16,6 +16,13 @@ var files embed.FS
 // it to tell a skill they installed from one the user wrote.
 const SkillMarker = "<!-- rubio-ia:skill -->"
 
+// LegacySkills are the names this program used before the sdd-* commands. A
+// skill under one of them is removed on setup if, and only if, it carries
+// SkillMarker, so nobody ends up with two copies of the workflow.
+var LegacySkills = []string{
+	"rubio-plan", "rubio-explore", "rubio-propose", "rubio-spec", "rubio-apply", "rubio-verify",
+}
+
 var langRules = map[string]string{
 	"auto":  "Reply in the language the user writes in, keeping their regional variety.",
 	"es-ES": "Reply in Spanish from Spain (tuteo and vosotros; never voseo or Latin American regionalisms) unless the user asks for another language.",

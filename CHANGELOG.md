@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0 — 2026-12-02
+
+- The commands are now `/sdd-explore`, `/sdd-propose`, `/sdd-spec`, `/sdd-apply` and `/sdd-verify`, plus the `sdd-plan` skill for the whole flow. They replace `/rubio-*` and `rubio-plan`. Notes in noah go under `sdd/<change>/<phase>` instead of `plan/<change>/<phase>`; the skill points at the old topic for work started with 0.2.
+- `rubio setup` removes the skills it installed under the old `rubio-*` names (only those with its marker; a skill of yours with such a name is left alone) and backs them up, so `restore` brings them back. `rubio remove` takes out both generations. `rubio doctor` reports the old names as out of date.
+- `rubio migrate gentle-ai --skills` no longer removes Rubio-IA's own `sdd-*` skills: it recognises them by their ownership marker and removes only Gentle-AI's. Before this change the glob would have deleted both.
+- `rubio setup` lists skills in a fixed order.
+
 ## v0.2.0 — 2026-12-02
 
 - Updating is two steps and documented (README, "Update"): install the new binary, then `rubio setup`.
