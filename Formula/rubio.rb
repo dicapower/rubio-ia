@@ -2,28 +2,28 @@
 class Rubio < Formula
   desc "A short working agreement for AI coding agents"
   homepage "https://github.com/dicapower/rubio-ia"
-  version "0.2.0"
+  version "0.3.0"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/dicapower/rubio-ia/releases/download/v0.2.0/rubio-v0.2.0-darwin-arm64.tar.gz"
-      sha256 "58a007dd21b59b8a3561ce6593c1400a5ee2d07c75de40e1f5d02566b03a0a51"
+      url "https://github.com/dicapower/rubio-ia/releases/download/v0.3.0/rubio-v0.3.0-darwin-arm64.tar.gz"
+      sha256 "2b32982c966c5a0c3efe1f70b6511797ca5c271958722ba05bc9ceaae93ee997"
     end
     on_intel do
-      url "https://github.com/dicapower/rubio-ia/releases/download/v0.2.0/rubio-v0.2.0-darwin-amd64.tar.gz"
-      sha256 "8423a315f203aa9b3a81122af4d8390152fe24f90bba85f1a4dcf1f26df9e02f"
+      url "https://github.com/dicapower/rubio-ia/releases/download/v0.3.0/rubio-v0.3.0-darwin-amd64.tar.gz"
+      sha256 "c97abf6ac595657175dc9acf4ee4a72b39360e9d72094cc489e62402b910b6a1"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/dicapower/rubio-ia/releases/download/v0.2.0/rubio-v0.2.0-linux-arm64.tar.gz"
-      sha256 "b5ff11f35085e2e1a988b8b24b53d17c86fc59cfea777c2d73aa2250d7359bde"
+      url "https://github.com/dicapower/rubio-ia/releases/download/v0.3.0/rubio-v0.3.0-linux-arm64.tar.gz"
+      sha256 "9b6eece31e729a7bd9bb2ad2b06144c4d0516fcbe5f533eec71037085706dd99"
     end
     on_intel do
-      url "https://github.com/dicapower/rubio-ia/releases/download/v0.2.0/rubio-v0.2.0-linux-amd64.tar.gz"
-      sha256 "8a4f334e3203d0dd81bcee442fd97d5bbfe1aac2e14f7e4eab7b134fb405b591"
+      url "https://github.com/dicapower/rubio-ia/releases/download/v0.3.0/rubio-v0.3.0-linux-amd64.tar.gz"
+      sha256 "848832a7a749fed82a94467f8df7d4b814f04110c919ceaa2b3424b855cce749"
     end
   end
 
