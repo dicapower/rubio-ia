@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/dicapower/rubio-ia/internal/agent"
+	"github.com/dicapower/rubio-ia/internal/assets"
 	"github.com/dicapower/rubio-ia/internal/block"
 	"github.com/dicapower/rubio-ia/internal/tokens"
 )
@@ -61,6 +62,9 @@ func Run(home string) []Finding {
 		text := string(raw)
 		if s, e, ok := block.Find(text, agent.Prefix, agent.BlockName); ok {
 			add(OK, "%s: Rubio-IA core installed in %s (~%d tokens)", a.Name, path, tokens.Estimate(text[s:e]))
+			if outdated(a, text, s, e) {
+				add(Warn, "%s: the installed instructions are older than this rubio (run: rubio setup)", a.Name)
+			}
 		} else {
 			add(Warn, "%s: Rubio-IA core is not installed (run: rubio setup)", a.Name)
 		}
@@ -89,6 +93,34 @@ func Run(home string) []Finding {
 		add(Info, "~/.gentle-ai/backups uses %s and may contain chat history; delete it by hand if you no longer need it", human(size))
 	}
 	return out
+}
+
+// outdated reports whether what is installed differs from what this binary
+// would write. A block the user edited by hand is left alone: if its language
+// cannot be recognised there is nothing to compare.
+func outdated(a agent.Agent, text string, s, e int) bool {
+	if lang, ok := assets.DetectLang(text[s:e]); ok {
+		if core, err := assets.Core(lang); err == nil && a.Compose(text, core) != text {
+			return true
+		}
+	}
+	skills, err := assets.Skills()
+	if err != nil {
+		return false
+	}
+	// Only judge skills for someone who installed them (rubio-plan is the one
+	// every install has; --no-skills leaves it out).
+	plan, err := os.ReadFile(filepath.Join(a.SkillsDir(), "rubio-plan", "SKILL.md"))
+	if err != nil || !strings.Contains(string(plan), assets.SkillMarker) {
+		return false
+	}
+	for name, want := range skills {
+		got, err := os.ReadFile(filepath.Join(a.SkillsDir(), name, "SKILL.md"))
+		if errors.Is(err, fs.ErrNotExist) || (err == nil && strings.Contains(string(got), assets.SkillMarker) && string(got) != want) {
+			return true
+		}
+	}
+	return false
 }
 
 func claudeSettings(home string, add func(Level, string, ...any)) {

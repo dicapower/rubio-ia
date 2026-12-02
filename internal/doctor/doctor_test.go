@@ -1,10 +1,13 @@
 package doctor
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/dicapower/rubio-ia/internal/install"
 )
 
 func put(t *testing.T, path, content string) {
@@ -78,5 +81,57 @@ func TestInvalidSettingsJSON(t *testing.T) {
 	put(t, filepath.Join(home, ".claude", "settings.json"), "{ nope")
 	if !has(Run(home), Warn, "not valid JSON") {
 		t.Error("expected an invalid JSON warning")
+	}
+}
+
+// After a new rubio is installed, the files written by the old one are stale.
+// doctor must say so, and say nothing once setup has been run again.
+func TestOutdatedInstallIsReported(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := install.Setup(home, install.Options{Lang: "es-ES", Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if has(Run(home), Warn, "older than this rubio") {
+		t.Fatal("a fresh install must not be reported as outdated")
+	}
+
+	// A skill that the new version ships but the old one did not.
+	if err := os.RemoveAll(filepath.Join(home, ".claude", "skills", "rubio-verify")); err != nil {
+		t.Fatal(err)
+	}
+	if !has(Run(home), Warn, "older than this rubio") {
+		t.Error("a missing phase command should be reported")
+	}
+	if err := install.Setup(home, install.Options{Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if has(Run(home), Warn, "older than this rubio") {
+		t.Error("setup should clear the warning")
+	}
+
+	// An old core, same language.
+	path := filepath.Join(home, ".claude", "CLAUDE.md")
+	raw, _ := os.ReadFile(path)
+	put(t, path, strings.Replace(string(raw), "Short by default", "Long by default", 1))
+	if !has(Run(home), Warn, "older than this rubio") {
+		t.Error("a changed core should be reported")
+	}
+}
+
+func TestNoSkillsInstallIsNotOutdated(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := install.Setup(home, install.Options{Skills: false}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if has(Run(home), Warn, "older than this rubio") {
+		t.Error("someone who skipped the skills must not be told to install them")
 	}
 }

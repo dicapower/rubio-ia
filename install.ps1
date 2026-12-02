@@ -70,4 +70,5 @@ if (-not (($userPath -split ';') -contains $dir)) {
   Write-Host "Added $dir to your PATH. Open a new terminal for it to take effect."
 }
 Write-Host ''
-Write-Host 'Restart your agent, then run: rubio setup'
+Write-Host 'Next: run  rubio setup  (first install or update; it keeps the language you chose), then restart your agent.'
+Write-Host 'Not sure it is current? rubio doctor tells you.'

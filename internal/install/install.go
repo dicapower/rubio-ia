@@ -21,7 +21,7 @@ import (
 // Options for Setup.
 type Options struct {
 	Agents []string // empty or "all" means every agent that is installed
-	Lang   string
+	Lang   string   // empty keeps the language already installed, else auto
 	Skills bool
 	DryRun bool
 }
@@ -56,9 +56,10 @@ func Resolve(home string, names []string) ([]agent.Agent, error) {
 
 // Setup installs the core and, optionally, the skills.
 func Setup(home string, o Options, out io.Writer) error {
-	core, err := assets.Core(o.Lang)
-	if err != nil {
-		return err
+	if o.Lang != "" {
+		if _, err := assets.Core(o.Lang); err != nil {
+			return err
+		}
 	}
 	skills, err := assets.Skills()
 	if err != nil {
@@ -75,6 +76,10 @@ func Setup(home string, o Options, out io.Writer) error {
 	for _, a := range ags {
 		path := a.Instructions()
 		old, err := readOptional(path)
+		if err != nil {
+			return err
+		}
+		core, err := assets.Core(coreLang(o.Lang, old))
 		if err != nil {
 			return err
 		}
@@ -235,4 +240,18 @@ func writeFile(path, content string) error {
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
+}
+
+// coreLang picks the language rule for one agent: the one asked for, else the
+// one already installed, else auto. Updating must not undo an earlier choice.
+func coreLang(asked, installed string) string {
+	if asked != "" {
+		return asked
+	}
+	if s, e, ok := block.Find(installed, agent.Prefix, agent.BlockName); ok {
+		if lang, found := assets.DetectLang(installed[s:e]); found {
+			return lang
+		}
+	}
+	return "auto"
 }

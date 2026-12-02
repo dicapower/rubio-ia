@@ -32,6 +32,17 @@ func Languages() []string {
 	return out
 }
 
+// DetectLang finds which language rule an installed core carries. An update
+// uses it to keep the language the user chose instead of resetting to auto.
+func DetectLang(installed string) (string, bool) {
+	for _, lang := range Languages() {
+		if strings.Contains(installed, langRules[lang]) {
+			return lang, true
+		}
+	}
+	return "", false
+}
+
 // Core returns the always-loaded instructions for a language rule.
 func Core(lang string) (string, error) {
 	if lang == "" {

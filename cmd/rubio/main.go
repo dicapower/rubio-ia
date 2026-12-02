@@ -92,7 +92,7 @@ func splitAgents(s string) []string {
 func cmdSetup(args []string, home string, out io.Writer) error {
 	fs := newFlags("setup")
 	agent := fs.String("agent", "all", "agents to configure, comma separated")
-	lang := fs.String("lang", "auto", "language rule: "+strings.Join(assets.Languages(), ", "))
+	lang := fs.String("lang", "", "language rule: "+strings.Join(assets.Languages(), ", ")+" (default: keep the installed one, else auto)")
 	noSkills := fs.Bool("no-skills", false, "install only the core, not the rubio-plan skill and its phase commands")
 	dry := fs.Bool("dry-run", false, "show what would change")
 	if err := fs.Parse(args); err != nil {

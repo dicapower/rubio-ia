@@ -176,3 +176,31 @@ func TestErrors(t *testing.T) {
 		t.Error("expected an error for an unknown language")
 	}
 }
+
+// Updating the binary and running setup again must not undo the language the
+// user picked the first time.
+func TestSetupKeepsInstalledLanguage(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := Setup(home, Options{Lang: "es-ES", Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	first := get(t, filepath.Join(home, ".claude", "CLAUDE.md"))
+	out.Reset()
+	if err := Setup(home, Options{Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if get(t, filepath.Join(home, ".claude", "CLAUDE.md")) != first || !strings.Contains(out.String(), "already up to date") {
+		t.Errorf("a plain setup changed the language: %s", out.String())
+	}
+	out.Reset()
+	if err := Setup(home, Options{Lang: "en", Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	if get(t, filepath.Join(home, ".claude", "CLAUDE.md")) == first {
+		t.Error("an explicit --lang must still win")
+	}
+}

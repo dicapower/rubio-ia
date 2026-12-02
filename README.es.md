@@ -78,6 +78,15 @@ scoop install rubio
 
 O descarga un archivo de las releases; las sumas están en `SHA256SUMS`.
 
+## Actualizar
+
+Dos pasos, iguales en cualquier sistema:
+
+1. Instala la versión nueva como instalaste la primera: vuelve a ejecutar la línea de `install.sh`, o `brew upgrade rubio`, o `scoop update rubio`. Rubio-IA nunca se actualiza solo ni se conecta a internet.
+2. Ejecuta `rubio setup` y reinicia tu agente. Conserva el idioma que elegiste, hace copia de lo que cambia y dice «ya está al día» cuando no hay nada que hacer.
+
+¿No sabes si vas al día? `rubio doctor` compara lo instalado en tu agente con lo que escribiría tu `rubio`, y te avisa de ejecutar `rubio setup` si no coinciden. Los comandos de fase nuevos y los cambios del acuerdo solo llegan a tu agente en el paso 2.
+
 ## Uso
 
 ```sh

@@ -2,6 +2,10 @@
 
 ## v0.2.0 — 2026-12-02
 
+- Updating is two steps and documented (README, "Update"): install the new binary, then `rubio setup`.
+- `rubio setup` without `--lang` keeps the language already installed instead of resetting it to `auto`. Before, updating could silently change the language you had chosen.
+- `rubio doctor` warns when the instructions or skills installed in your agent are older than your `rubio` and says to run `rubio setup`. Someone who installed with `--no-skills`, or edited the block by hand, is not nagged.
+- The messages at the end of `install.sh` and `install.ps1` now say the same thing for a first install and for an update.
 - Phase commands for `rubio-plan`: `/rubio-explore`, `/rubio-propose`, `/rubio-spec`, `/rubio-apply` and `/rubio-verify`, each taking the name of the change and saving to noah under `plan/<change>/<phase>`. They are hidden from the model (`disable-model-invocation`), so they add nothing to the context of other sessions. A test enforces that.
 - Issue templates (bug report, question); blank issues are off and security reports are pointed to `SECURITY.md`.
 - `SECURITY.md` (how to report a vulnerability, scope, supported versions). The README says that outside contributions are not accepted.

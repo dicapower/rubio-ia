@@ -85,4 +85,5 @@ case ":$PATH:" in
      say "  echo 'export PATH=\"$dir:\$PATH\"' >> ~/.zshrc && . ~/.zshrc    (use ~/.bashrc for bash)" ;;
 esac
 say ""
-say "Next: rubio setup (first time), then restart your agent. Then run: rubio setup, then rubio doctor"
+say "Next: run  rubio setup  (first install or update; it keeps the language you chose), then restart your agent."
+say "Not sure it is current? rubio doctor tells you."

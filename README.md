@@ -78,6 +78,15 @@ scoop install rubio
 
 Or download a release archive; checksums are in `SHA256SUMS`.
 
+## Update
+
+Two steps, the same on every system:
+
+1. Install the new version the way you installed the first one: run the `install.sh` line again, or `brew upgrade rubio`, or `scoop update rubio`. Rubio-IA never updates itself and never goes online.
+2. Run `rubio setup`, then restart your agent. It keeps the language you chose, backs up what it changes and says "already up to date" when there is nothing to do.
+
+Not sure whether you are current? `rubio doctor` compares what is installed in your agent with what your `rubio` would write, and tells you to run `rubio setup` if they differ. New phase commands and changes to the agreement only reach your agent in step 2.
+
 ## Use
 
 ```sh
