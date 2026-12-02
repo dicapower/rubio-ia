@@ -97,7 +97,7 @@ Reinicia tu agente después de `setup` para que recargue las instrucciones.
 |---|---|
 | `~/.claude/CLAUDE.md` | el núcleo, entre marcas `<!-- rubio-ia:core -->`; tu texto no se toca |
 | `~/.cursor/rules/rubio-ia.mdc` | el mismo núcleo como regla siempre activa |
-| `~/.claude/skills/rubio-plan/`, `~/.cursor/skills/rubio-plan/` | la skill de planificación (omítela con `--no-skills`) |
+| `~/.claude/skills/rubio-*/`, `~/.cursor/skills/rubio-*/` | la skill de planificación y sus cinco comandos de fase (omítelos con `--no-skills`) |
 | `~/.rubio-ia/backups/` | los ficheros que `rubio` tocó, los últimos diez cambios |
 
 Una skill con el mismo nombre que hayas escrito tú nunca se sobrescribe ni se elimina.
@@ -105,6 +105,20 @@ Una skill con el mismo nombre que hayas escrito tú nunca se sobrescribe ni se e
 ## rubio-plan
 
 Lo pequeño se hace sin más. Lo mediano recibe un plan de cinco líneas como máximo. Lo grande o de riesgo sigue explorar, proponer (aprobarás antes de que se construya nada), especificar y tareas, aplicar, verificar. Los cambios de alto riesgo pasan por una revisión independiente con lista de hallazgos y una sola ronda de corrección como máximo. Las notas van a noah si está disponible; si no, a `docs/plans/<cambio>.md`.
+
+### Comandos por fase
+
+Para ejecutar una fase cada vez, escribe el comando con el nombre del cambio:
+
+| Comando | Fase | Se guarda en noah como |
+|---|---|---|
+| `/rubio-explore <cambio>` | leer el código, sin editar | `plan/<cambio>/explore` |
+| `/rubio-propose <cambio>` | objetivo, alcance, enfoque y riesgos; espera tu aprobación | `plan/<cambio>/propose` |
+| `/rubio-spec <cambio>` | criterios de aceptación y tareas ordenadas | `plan/<cambio>/spec` |
+| `/rubio-apply <cambio>` | hacer las tareas y marcar cada una | `plan/<cambio>/spec` |
+| `/rubio-verify <cambio>` | comprobar los criterios con evidencia y cerrar | `plan/<cambio>/verify`, `plan/<cambio>/summary` |
+
+Cada comando hace su fase, se detiene y nombra el siguiente. Están ocultos al modelo, así que no añaden contexto en las sesiones que no los usan; `rubio-plan` sigue visible para que el agente la elija en cambios grandes.
 
 ## Si vienes de Gentle-AI
 

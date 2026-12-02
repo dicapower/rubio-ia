@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Phase commands for `rubio-plan`: `/rubio-explore`, `/rubio-propose`, `/rubio-spec`, `/rubio-apply` and `/rubio-verify`, each taking the name of the change and saving to noah under `plan/<change>/<phase>`. They are hidden from the model (`disable-model-invocation`), so they add nothing to the context of other sessions. A test enforces that.
 - Issue templates (bug report, question); blank issues are off and security reports are pointed to `SECURITY.md`.
 - `SECURITY.md` (how to report a vulnerability, scope, supported versions). The README says that outside contributions are not accepted.
 - Logos of Rubio (Rubio-IA) and Noah (noah), plus the shared social preview image and Roma. See `assets/BRAND.md`.

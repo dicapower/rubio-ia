@@ -48,8 +48,10 @@ func TestSetupKeepsUserTextAndIsIdempotent(t *testing.T) {
 	if !strings.Contains(got, "Spain") {
 		t.Error("the language rule was not applied")
 	}
-	if !exists(filepath.Join(home, ".claude", "skills", "rubio-plan", "SKILL.md")) {
-		t.Error("skill not installed")
+	for _, name := range []string{"rubio-plan", "rubio-explore", "rubio-propose", "rubio-spec", "rubio-apply", "rubio-verify"} {
+		if !exists(filepath.Join(home, ".claude", "skills", name, "SKILL.md")) {
+			t.Errorf("skill %s not installed", name)
+		}
 	}
 	if exists(filepath.Join(home, ".cursor")) {
 		t.Error("an agent that is not installed must be left alone")
@@ -84,8 +86,10 @@ func TestRemoveRestoresOriginalAndRestoreUndoes(t *testing.T) {
 	if get(t, claude) != orig {
 		t.Errorf("remove did not restore the original:\n%q", get(t, claude))
 	}
-	if exists(filepath.Join(home, ".claude", "skills", "rubio-plan")) {
-		t.Error("skill not removed")
+	for _, name := range []string{"rubio-plan", "rubio-explore", "rubio-verify"} {
+		if exists(filepath.Join(home, ".claude", "skills", name)) {
+			t.Errorf("skill %s not removed", name)
+		}
 	}
 
 	if _, err := backup.Restore(home, ""); err != nil { // undo the remove

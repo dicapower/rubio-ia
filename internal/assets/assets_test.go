@@ -45,6 +45,24 @@ func TestSkillsStaySmallAndMarked(t *testing.T) {
 	}
 }
 
+// The phase commands are for the user to type. Hidden from the model they cost
+// no context in sessions that never use them; only rubio-plan may be listed.
+func TestPhaseCommandsAreHiddenFromTheModel(t *testing.T) {
+	skills, err := Skills()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range skills {
+		hidden := strings.Contains(content, "\ndisable-model-invocation: true\n")
+		if name == "rubio-plan" && hidden {
+			t.Error("rubio-plan must stay visible so the agent can pick it for large changes")
+		}
+		if name != "rubio-plan" && !hidden {
+			t.Errorf("%s must set disable-model-invocation: true", name)
+		}
+	}
+}
+
 func TestUnknownLanguageIsRejected(t *testing.T) {
 	if _, err := Core("klingon"); err == nil {
 		t.Fatal("expected an error for an unknown language")

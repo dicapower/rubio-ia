@@ -97,7 +97,7 @@ Restart your agent after `setup` so it reloads its instructions.
 |---|---|
 | `~/.claude/CLAUDE.md` | the core, inside `<!-- rubio-ia:core -->` markers; your own text is never touched |
 | `~/.cursor/rules/rubio-ia.mdc` | the same core as an always-on rule |
-| `~/.claude/skills/rubio-plan/`, `~/.cursor/skills/rubio-plan/` | the planning skill (skip it with `--no-skills`) |
+| `~/.claude/skills/rubio-*/`, `~/.cursor/skills/rubio-*/` | the planning skill and its five phase commands (skip them with `--no-skills`) |
 | `~/.rubio-ia/backups/` | the files `rubio` touched, the last ten changes |
 
 A skill with the same name that you wrote yourself is never overwritten or removed.
@@ -105,6 +105,20 @@ A skill with the same name that you wrote yourself is never overwritten or remov
 ## rubio-plan
 
 Small changes are just done. Medium ones get a plan of at most five lines. Large or risky ones follow explore, propose (you approve before anything is built), spec and tasks, apply, verify. High-risk changes get an independent review with a findings list and at most one correction round. Notes go to noah when available, otherwise to `docs/plans/<change>.md`.
+
+### Phase commands
+
+To run one phase at a time, type the command with the name of the change:
+
+| Command | Phase | Saved in noah as |
+|---|---|---|
+| `/rubio-explore <change>` | read the code, no edits | `plan/<change>/explore` |
+| `/rubio-propose <change>` | goal, scope, approach, risks; waits for your approval | `plan/<change>/propose` |
+| `/rubio-spec <change>` | acceptance criteria and ordered tasks | `plan/<change>/spec` |
+| `/rubio-apply <change>` | do the tasks, tick each one | `plan/<change>/spec` |
+| `/rubio-verify <change>` | check the criteria with evidence, close | `plan/<change>/verify`, `plan/<change>/summary` |
+
+Each command does its phase and stops, then names the next one. They are hidden from the model, so they cost no context in sessions that do not use them; `rubio-plan` stays visible so the agent can pick it for large changes.
 
 ## Coming from Gentle-AI
 

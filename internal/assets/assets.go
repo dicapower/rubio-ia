@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-//go:embed core.md skills/plan/SKILL.md
+//go:embed core.md skills/*/SKILL.md
 var files embed.FS
 
 // SkillMarker is written inside every installed skill. Remove and migrate use
@@ -49,11 +49,19 @@ func Core(lang string) (string, error) {
 }
 
 // Skills returns the optional skills, keyed by the directory name they are
-// installed under.
+// installed under (and by the slash command they answer to).
 func Skills() (map[string]string, error) {
-	raw, err := files.ReadFile("skills/plan/SKILL.md")
+	dirs, err := files.ReadDir("skills")
 	if err != nil {
-		return nil, fmt.Errorf("read plan skill: %w", err)
+		return nil, fmt.Errorf("read skills: %w", err)
 	}
-	return map[string]string{"rubio-plan": string(raw)}, nil
+	out := make(map[string]string, len(dirs))
+	for _, d := range dirs {
+		raw, err := files.ReadFile("skills/" + d.Name() + "/SKILL.md")
+		if err != nil {
+			return nil, fmt.Errorf("read skill %s: %w", d.Name(), err)
+		}
+		out[d.Name()] = string(raw)
+	}
+	return out, nil
 }
