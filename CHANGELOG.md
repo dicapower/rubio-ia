@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-02
 
 - Phase commands for `rubio-plan`: `/rubio-explore`, `/rubio-propose`, `/rubio-spec`, `/rubio-apply` and `/rubio-verify`, each taking the name of the change and saving to noah under `plan/<change>/<phase>`. They are hidden from the model (`disable-model-invocation`), so they add nothing to the context of other sessions. A test enforces that.
 - Issue templates (bug report, question); blank issues are off and security reports are pointed to `SECURITY.md`.
