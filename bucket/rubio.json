@@ -1,13 +1,13 @@
 {
-    "version": "0.1.1",
+    "version": "0.2.0",
     "description": "A short working agreement for AI coding agents",
     "homepage": "https://github.com/dicapower/rubio-ia",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/dicapower/rubio-ia/releases/download/v0.1.1/rubio-v0.1.1-windows-amd64.zip",
-            "hash": "3463eb66d12fd9458ce56807fc7291f6e735f0a90ee0bb20c4c3918803683ba7",
-            "extract_dir": "rubio-v0.1.1-windows-amd64"
+            "url": "https://github.com/dicapower/rubio-ia/releases/download/v0.2.0/rubio-v0.2.0-windows-amd64.zip",
+            "hash": "64ab1877c21d559275853b502518e08b100b7cf524715f83160a491bc758b8de",
+            "extract_dir": "rubio-v0.2.0-windows-amd64"
         }
     },
     "bin": "rubio.exe",
