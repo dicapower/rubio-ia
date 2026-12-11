@@ -234,3 +234,46 @@ func TestSetupRemovesOldRubioSkills(t *testing.T) {
 		t.Error("restore did not bring the old skill back")
 	}
 }
+
+// The agents that keep plain-markdown instructions get the core and the
+// skills in the folders their docs name, keep the user's text on remove, and
+// are skipped when not installed.
+func TestSetupCodexOpenCodeGemini(t *testing.T) {
+	home := t.TempDir()
+	files := map[string]string{
+		"codex":    filepath.Join(home, ".codex", "AGENTS.md"),
+		"opencode": filepath.Join(home, ".config", "opencode", "AGENTS.md"),
+		"gemini":   filepath.Join(home, ".gemini", "GEMINI.md"),
+	}
+	skills := map[string]string{
+		"codex":    filepath.Join(home, ".agents", "skills", "sdd-plan", "SKILL.md"),
+		"opencode": filepath.Join(home, ".config", "opencode", "skills", "sdd-plan", "SKILL.md"),
+		"gemini":   filepath.Join(home, ".gemini", "skills", "sdd-plan", "SKILL.md"),
+	}
+	for _, f := range files {
+		put(t, f, "# Mine\n\nKeep this.\n")
+	}
+	var out bytes.Buffer
+	if err := Setup(home, Options{Lang: "en", Skills: true}, &out); err != nil {
+		t.Fatal(err)
+	}
+	for name, f := range files {
+		if got := get(t, f); !strings.Contains(got, "Keep this.") || !strings.Contains(got, "<!-- rubio-ia:core -->") {
+			t.Errorf("%s: core missing or user text lost:\n%s", name, got)
+		}
+		if !exists(skills[name]) {
+			t.Errorf("%s: skill not written at %s", name, skills[name])
+		}
+	}
+	if err := Remove(home, nil, false, &out); err != nil {
+		t.Fatal(err)
+	}
+	for name, f := range files {
+		if got := get(t, f); got != "# Mine\n\nKeep this.\n" {
+			t.Errorf("%s: not restored byte for byte:\n%s", name, got)
+		}
+		if exists(skills[name]) {
+			t.Errorf("%s: skill left behind", name)
+		}
+	}
+}

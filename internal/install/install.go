@@ -37,7 +37,7 @@ func Resolve(home string, names []string) ([]agent.Agent, error) {
 			}
 		}
 		if len(out) == 0 {
-			return nil, errors.New("no supported agent found (looked for ~/.claude and ~/.cursor)")
+			return nil, errors.New("no supported agent found (looked for ~/.claude, ~/.cursor, ~/.codex, ~/.config/opencode and ~/.gemini)")
 		}
 		return out, nil
 	}

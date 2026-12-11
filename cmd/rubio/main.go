@@ -22,8 +22,8 @@ var version = "dev"
 const usage = `rubio %s: a short working agreement for your coding agent.
 
 Usage:
-  rubio setup [--agent claude|cursor|all] [--lang auto|es-ES|en] [--no-skills] [--dry-run]
-  rubio remove [--agent claude|cursor|all] [--dry-run]
+  rubio setup [--agent claude|cursor|codex|opencode|gemini|all] [--lang auto|es-ES|en] [--no-skills] [--dry-run]
+  rubio remove [--agent claude|cursor|codex|opencode|gemini|all] [--dry-run]
   rubio doctor
   rubio restore [ID]        undo the last change (or the one named); --list shows backups
   rubio migrate gentle-ai   [--yes] [--skills] [--plugins]

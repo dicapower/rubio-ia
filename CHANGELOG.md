@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `rubio setup` and `rubio remove` now also work with Codex CLI (`~/.codex/AGENTS.md`, skills in `~/.agents/skills`), OpenCode (`~/.config/opencode/AGENTS.md` and `skills`) and Gemini CLI (`~/.gemini/GEMINI.md` and `skills`), besides Claude Code and Cursor. Same rules: backup first, only the marker block and skills with the Rubio-IA marker are touched. Without `--agent`, every one of them found on the machine is configured.
+
 ## v0.3.0 — 2026-12-02
 
 - The commands are now `/sdd-explore`, `/sdd-propose`, `/sdd-spec`, `/sdd-apply` and `/sdd-verify`, plus the `sdd-plan` skill for the whole flow. They replace `/rubio-*` and `rubio-plan`. Notes in noah go under `sdd/<change>/<phase>` instead of `plan/<change>/<phase>`; the skill points at the old topic for work started with 0.2.
