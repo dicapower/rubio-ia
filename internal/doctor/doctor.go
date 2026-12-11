@@ -76,7 +76,7 @@ func Run(home string) []Finding {
 		}
 	}
 	if detected == 0 {
-		add(Warn, "no supported agent found (looked for ~/.claude and ~/.cursor)")
+		add(Warn, "no supported agent found (looked for ~/.claude, ~/.cursor, ~/.codex, ~/.config/opencode and ~/.gemini)")
 	}
 
 	claudeSettings(home, add)

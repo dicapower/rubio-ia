@@ -6,7 +6,7 @@
 
 A short working agreement for your coding agent, in about 470 tokens.
 
-Rubio-IA writes one small block into the global instructions of Claude Code and Cursor: be direct, verify before claiming, size the work, never touch secrets, and use [noah](https://github.com/dicapower/noah) for memory when it is installed. It has no persona and no tone of its own. For large or risky changes it adds one skill, `sdd-plan`: plan, approve, build, verify.
+Rubio-IA writes one small block into the global instructions of Claude Code, Cursor, Codex CLI, OpenCode and Gemini CLI: be direct, verify before claiming, size the work, never touch secrets, and use [noah](https://github.com/dicapower/noah) for memory when it is installed. It has no persona and no tone of its own. For large or risky changes it adds one skill, `sdd-plan`: plan, approve, build, verify.
 
 Go, standard library only. No network, no telemetry, no cgo. Apache-2.0, DICA POWER OÜ. [Español](README.es.md)
 
@@ -22,7 +22,7 @@ Two small tools with different jobs. They work best together, and each works alo
 
 ```mermaid
 flowchart LR
-  R["Rubio-IA<br/>how to work<br/>~470 tokens"] -->|rules| A["Your agent<br/>Claude Code or Cursor"]
+  R["Rubio-IA<br/>how to work<br/>~470 tokens"] -->|rules| A["Your agent<br/>Claude Code, Cursor, Codex, OpenCode or Gemini"]
   A <-->|save and search| N["noah<br/>what to remember<br/>local SQLite file"]
 ```
 
@@ -44,7 +44,7 @@ irm https://raw.githubusercontent.com/dicapower/noah/main/install.ps1 | iex
 irm https://raw.githubusercontent.com/dicapower/rubio-ia/main/install.ps1 | iex
 ```
 
-**2. Connect noah to your agent.** Claude Code: `claude mcp add noah --scope user -- noah mcp`. Cursor: run `noah setup` and follow what it prints (it never edits your configuration).
+**2. Connect noah to your agent.** Claude Code: `claude mcp add noah --scope user -- noah mcp`. Cursor, Codex, OpenCode, Gemini CLI, Windsurf, Copilot: run `noah setup <agent>` and follow what it prints (it never edits your configuration).
 
 **3. Add the working agreement.** `rubio setup` (answers in the language you write in) or `rubio setup --lang es-ES` for Spanish from Spain.
 
@@ -106,7 +106,7 @@ Restart your agent after `setup` so it reloads its instructions.
 |---|---|
 | `~/.claude/CLAUDE.md` | the core, inside `<!-- rubio-ia:core -->` markers; your own text is never touched |
 | `~/.cursor/rules/rubio-ia.mdc` | the same core as an always-on rule |
-| `~/.claude/skills/sdd-*/`, `~/.cursor/skills/sdd-*/` | the planning skill and its five phase commands (skip them with `--no-skills`) |
+| `~/.claude/skills/sdd-*/`, `~/.cursor/skills/sdd-*/`, `~/.agents/skills/sdd-*/` (Codex), `~/.config/opencode/skills/sdd-*/`, `~/.gemini/skills/sdd-*/` | the planning skill and its five phase commands (skip them with `--no-skills`) |
 | `~/.rubio-ia/backups/` | the files `rubio` touched, the last ten changes |
 
 A skill with the same name that you wrote yourself is never overwritten or removed.
@@ -141,7 +141,7 @@ It removes the Gentle-AI blocks from `CLAUDE.md`, unsets the Gentleman output st
 
 ## Limits
 
-- Two agents today: Claude Code and Cursor.
+- Five agents today: Claude Code, Cursor, Codex CLI, OpenCode and Gemini CLI (the core goes in `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md` and `~/.gemini/GEMINI.md`). Windsurf and Copilot are not supported yet.
 - It cannot make an agent obey. It makes the instructions short enough to be read.
 - Memory needs [noah](https://github.com/dicapower/noah); without it that section is ignored.
 

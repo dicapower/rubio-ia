@@ -20,7 +20,20 @@ const (
 )
 
 // Names are the agents Rubio-IA can configure.
-var Names = []string{"claude", "cursor"}
+var Names = []string{"claude", "cursor", "codex", "opencode", "gemini"}
+
+// layout says where one agent keeps its files, relative to the home directory.
+type layout struct {
+	dir, instructions, skills string
+}
+
+var layouts = map[string]layout{
+	"claude":   {".claude", ".claude/CLAUDE.md", ".claude/skills"},
+	"cursor":   {".cursor", ".cursor/rules/rubio-ia.mdc", ".cursor/skills"},
+	"codex":    {".codex", ".codex/AGENTS.md", ".agents/skills"},
+	"opencode": {".config/opencode", ".config/opencode/AGENTS.md", ".config/opencode/skills"},
+	"gemini":   {".gemini", ".gemini/GEMINI.md", ".gemini/skills"},
+}
 
 // Agent is one agent installation under a home directory.
 type Agent struct {
@@ -48,12 +61,7 @@ func All(home string) []Agent {
 }
 
 // Dir is the agent's configuration folder.
-func (a Agent) Dir() string {
-	if a.Name == "cursor" {
-		return filepath.Join(a.Home, ".cursor")
-	}
-	return filepath.Join(a.Home, ".claude")
-}
+func (a Agent) Dir() string { return filepath.Join(a.Home, filepath.FromSlash(layouts[a.Name].dir)) }
 
 // Detected reports whether the agent's folder exists.
 func (a Agent) Detected() bool {
@@ -63,14 +71,13 @@ func (a Agent) Detected() bool {
 
 // Instructions is the file that carries the always-loaded core.
 func (a Agent) Instructions() string {
-	if a.Name == "cursor" {
-		return filepath.Join(a.Dir(), "rules", "rubio-ia.mdc")
-	}
-	return filepath.Join(a.Dir(), "CLAUDE.md")
+	return filepath.Join(a.Home, filepath.FromSlash(layouts[a.Name].instructions))
 }
 
 // SkillsDir is where the agent looks for skills.
-func (a Agent) SkillsDir() string { return filepath.Join(a.Dir(), "skills") }
+func (a Agent) SkillsDir() string {
+	return filepath.Join(a.Home, filepath.FromSlash(layouts[a.Name].skills))
+}
 
 // Compose returns the instructions file with the core block installed.
 func (a Agent) Compose(existing, core string) string {
