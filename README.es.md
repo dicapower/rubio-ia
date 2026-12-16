@@ -4,7 +4,7 @@
 
 # Rubio-IA
 
-Un acuerdo de trabajo corto para tu agente de código, en unos 470 tokens.
+Un acuerdo de trabajo corto para tu agente de código, en unos 490 tokens.
 
 Rubio-IA escribe un bloque pequeño en las instrucciones globales de Claude Code, Cursor, Codex CLI, OpenCode y Gemini CLI: ser directo, verificar antes de afirmar, dimensionar el trabajo, no tocar secretos y usar [noah](https://github.com/dicapower/noah) para la memoria si está instalado. No tiene personaje ni tono propio. Para cambios grandes o de riesgo añade una skill, `sdd-plan`: planificar, aprobar, construir, verificar.
 
@@ -22,7 +22,7 @@ Dos herramientas pequeñas con trabajos distintos. Funcionan mejor juntas, y cad
 
 ```mermaid
 flowchart LR
-  R["Rubio-IA<br/>cómo trabajar<br/>~470 tokens"] -->|reglas| A["Tu agente<br/>Claude Code, Cursor, Codex, OpenCode o Gemini"]
+  R["Rubio-IA<br/>cómo trabajar<br/>~490 tokens"] -->|reglas| A["Tu agente<br/>Claude Code, Cursor, Codex, OpenCode o Gemini"]
   A <-->|guardar y buscar| N["noah<br/>qué recordar<br/>archivo SQLite local"]
 ```
 
@@ -91,7 +91,7 @@ Dos pasos, iguales en cualquier sistema:
 
 ```sh
 rubio setup --lang es-ES      # auto (por defecto), es-ES o en
-rubio doctor                  # qué hay instalado y qué compite con ello
+rubio doctor                  # qué hay instalado, qué compite con ello y qué carga tu agente en cada petición
 rubio setup --dry-run         # muestra los cambios sin hacerlos
 rubio remove                  # quita Rubio-IA
 rubio restore --list          # cada cambio tiene copia de seguridad previa
@@ -143,7 +143,8 @@ Quita los bloques de Gentle-AI de `CLAUDE.md`, desactiva el estilo de salida Gen
 
 - Cinco agentes por ahora: Claude Code, Cursor, Codex CLI, OpenCode y Gemini CLI (el núcleo va en `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md` y `~/.gemini/GEMINI.md`). Windsurf y Copilot aún no.
 - No puede obligar a un agente a obedecer. Hace que las instrucciones sean lo bastante cortas para que se lean.
-- La memoria necesita [noah](https://github.com/dicapower/noah); sin él esa sección se ignora.
+- La memoria necesita [noah](https://github.com/dicapower/noah); sin él esa sección se ignora. Si una herramienta de memoria falla o se deniega, el acuerdo le dice al agente que lo avise una vez y siga trabajando: la memoria nunca bloquea la tarea.
+- `rubio doctor` imprime, por agente, una estimación de lo que se carga en cada petición: el archivo de instrucciones entero más el nombre y la descripción de cada skill instalada (no su cuerpo), y nombra las tres más grandes cuando suman más de 1.000 tokens. No ve las definiciones de herramientas MCP, los plugins ni el prompt propio del agente, así que el total real es mayor. La estimación usa cuatro bytes por token; los tokenizadores reales difieren en decenas por ciento.
 
 ## Contribuciones
 

@@ -4,7 +4,7 @@
 
 # Rubio-IA
 
-A short working agreement for your coding agent, in about 470 tokens.
+A short working agreement for your coding agent, in about 490 tokens.
 
 Rubio-IA writes one small block into the global instructions of Claude Code, Cursor, Codex CLI, OpenCode and Gemini CLI: be direct, verify before claiming, size the work, never touch secrets, and use [noah](https://github.com/dicapower/noah) for memory when it is installed. It has no persona and no tone of its own. For large or risky changes it adds one skill, `sdd-plan`: plan, approve, build, verify.
 
@@ -22,7 +22,7 @@ Two small tools with different jobs. They work best together, and each works alo
 
 ```mermaid
 flowchart LR
-  R["Rubio-IA<br/>how to work<br/>~470 tokens"] -->|rules| A["Your agent<br/>Claude Code, Cursor, Codex, OpenCode or Gemini"]
+  R["Rubio-IA<br/>how to work<br/>~490 tokens"] -->|rules| A["Your agent<br/>Claude Code, Cursor, Codex, OpenCode or Gemini"]
   A <-->|save and search| N["noah<br/>what to remember<br/>local SQLite file"]
 ```
 
@@ -91,7 +91,7 @@ Not sure whether you are current? `rubio doctor` compares what is installed in y
 
 ```sh
 rubio setup --lang es-ES      # auto (default), es-ES or en
-rubio doctor                  # what is installed, and what competes with it
+rubio doctor                  # what is installed, what competes with it, and what your agent loads on every request
 rubio setup --dry-run         # show the changes without making them
 rubio remove                  # take Rubio-IA out again
 rubio restore --list          # every change is backed up first
@@ -143,7 +143,8 @@ It removes the Gentle-AI blocks from `CLAUDE.md`, unsets the Gentleman output st
 
 - Five agents today: Claude Code, Cursor, Codex CLI, OpenCode and Gemini CLI (the core goes in `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md` and `~/.gemini/GEMINI.md`). Windsurf and Copilot are not supported yet.
 - It cannot make an agent obey. It makes the instructions short enough to be read.
-- Memory needs [noah](https://github.com/dicapower/noah); without it that section is ignored.
+- Memory needs [noah](https://github.com/dicapower/noah); without it that section is ignored. If a memory tool fails or is denied, the agreement tells the agent to say so once and keep working: memory never blocks the task.
+- `rubio doctor` prints, for each agent, an estimate of what is loaded on every request: the whole instructions file plus the name and description of every installed skill (not their bodies), and names the three biggest skills when they add up to more than 1,000 tokens. It cannot see MCP tool definitions, plugins or the agent's own prompt, so the real total is higher. The estimate is four bytes per token; real tokenizers differ by tens of percent.
 
 ## Contributing
 
