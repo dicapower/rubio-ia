@@ -150,3 +150,30 @@ func TestOldRubioSkillsAreReportedAsOutdated(t *testing.T) {
 		t.Error("a skill under a pre-sdd name should be reported")
 	}
 }
+
+func TestAlwaysLoadedCostIsShown(t *testing.T) {
+	home := t.TempDir()
+	put(t, filepath.Join(home, ".claude", "CLAUDE.md"), strings.Repeat("a", 4000)) // ~1000 tokens
+	big := "---\nname: big\ndescription: " + strings.Repeat("d", 5000) + "\n---\nbody that is not counted " + strings.Repeat("b", 40000) + "\n"
+	put(t, filepath.Join(home, ".claude", "skills", "big", "SKILL.md"), big)
+	put(t, filepath.Join(home, ".claude", "skills", "small", "SKILL.md"), "---\nname: small\ndescription: tiny\n---\nbody\n")
+	put(t, filepath.Join(home, ".claude", "skills", "nofront", "SKILL.md"), "no header here")
+	fs := Run(home)
+	if !has(fs, Info, "always loaded ~") || !has(fs, Info, "2 skill descriptions") {
+		t.Fatalf("expected a total with two skill descriptions (bodies and header-less files are not counted): %v", fs)
+	}
+	if has(fs, Warn, "always loaded") {
+		t.Errorf("~2000 tokens is not heavy: %v", fs)
+	}
+	if !has(fs, Info, "largest skill descriptions: big") {
+		t.Errorf("the biggest skill should be named: %v", fs)
+	}
+}
+
+func TestAlwaysLoadedCostWarnsWhenHeavy(t *testing.T) {
+	home := t.TempDir()
+	put(t, filepath.Join(home, ".claude", "CLAUDE.md"), strings.Repeat("a", 4*(heavyTokens+10)))
+	if !has(Run(home), Warn, "always loaded ~") {
+		t.Error("a heavy total must warn")
+	}
+}

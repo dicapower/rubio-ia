@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/dicapower/rubio-ia/internal/agent"
@@ -71,6 +72,7 @@ func Run(home string) []Finding {
 		if n := tokens.Estimate(text); n > heavyTokens {
 			add(Warn, "%s: %s is ~%d tokens, sent with every request", a.Name, path, n)
 		}
+		resident(a, text, add)
 		if names := block.Names(text, "gentle-ai"); len(names) > 0 {
 			add(Warn, "%s: Gentle-AI blocks present (%s); run: rubio migrate gentle-ai", a.Name, strings.Join(names, ", "))
 		}
@@ -93,6 +95,61 @@ func Run(home string) []Finding {
 		add(Info, "~/.gentle-ai/backups uses %s and may contain chat history; delete it by hand if you no longer need it", human(size))
 	}
 	return out
+}
+
+// resident reports what the agent loads into every request before you type
+// anything: the whole instructions file plus the name and description of each
+// installed skill (a skill's body is read only when it is used). It is an
+// estimate, and it leaves out what rubio cannot see: the agent's own prompt,
+// tool definitions from MCP servers and plugins, and other rule files.
+func resident(a agent.Agent, instructions string, add func(Level, string, ...any)) {
+	type sk struct {
+		name string
+		n    int
+	}
+	var skills []sk
+	total := 0
+	entries, _ := os.ReadDir(a.SkillsDir())
+	for _, e := range entries {
+		raw, err := os.ReadFile(filepath.Join(a.SkillsDir(), e.Name(), "SKILL.md"))
+		if err != nil {
+			continue
+		}
+		if n := tokens.Estimate(frontmatter(string(raw))); n > 0 {
+			skills = append(skills, sk{e.Name(), n})
+			total += n
+		}
+	}
+	file := tokens.Estimate(instructions)
+	all := file + total
+	level := Info
+	if all > heavyTokens {
+		level = Warn
+	}
+	add(level, "%s: always loaded ~%d tokens = instructions file ~%d + %d skill descriptions ~%d (estimate; MCP tools, plugins and the agent's own prompt are not counted)",
+		a.Name, all, file, len(skills), total)
+	if total > 1000 {
+		sort.Slice(skills, func(i, j int) bool { return skills[i].n > skills[j].n })
+		var top []string
+		for i := 0; i < len(skills) && i < 3; i++ {
+			top = append(top, fmt.Sprintf("%s ~%d", skills[i].name, skills[i].n))
+		}
+		add(Info, "%s: largest skill descriptions: %s", a.Name, strings.Join(top, ", "))
+	}
+}
+
+// frontmatter returns the "---" header of a skill file, where its name and
+// description live, or "" when there is none.
+func frontmatter(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	if !strings.HasPrefix(s, "---\n") {
+		return ""
+	}
+	end := strings.Index(s[4:], "\n---")
+	if end < 0 {
+		return ""
+	}
+	return s[:4+end+4]
 }
 
 // outdated reports whether what is installed differs from what this binary
