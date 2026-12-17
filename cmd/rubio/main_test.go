@@ -58,3 +58,15 @@ func TestBadUsage(t *testing.T) {
 		t.Error("version")
 	}
 }
+
+func TestHelpFlagPrintsUsage(t *testing.T) {
+	for _, cmd := range []string{"setup", "remove"} {
+		var out, errw bytes.Buffer
+		if code := run([]string{cmd, "-h"}, t.TempDir(), &out, &errw); code != 0 {
+			t.Fatalf("%s -h: exit %d", cmd, code)
+		}
+		if !strings.Contains(out.String(), "--dry-run") || errw.Len() != 0 {
+			t.Errorf("%s -h: out=%q err=%q", cmd, out.String(), errw.String())
+		}
+	}
+}
