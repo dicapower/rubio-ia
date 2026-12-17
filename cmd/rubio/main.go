@@ -3,6 +3,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -68,6 +69,11 @@ func run(args []string, home string, out, errw io.Writer) int {
 	default:
 		fmt.Fprintf(errw, "unknown command %q\n\n"+usage, args[0], version)
 		return 2
+	}
+	if errors.Is(err, flag.ErrHelp) {
+		// "rubio setup -h" used to print only "flag: help requested".
+		fmt.Fprintf(out, usage, version)
+		return 0
 	}
 	if err != nil {
 		fmt.Fprintln(errw, "error:", err)

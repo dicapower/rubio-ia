@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `rubio setup -h` and `rubio remove -h` now print the usage and exit 0. Before, they printed only "error: flag: help requested" and exited 1.
 - The agreement now says that when a memory tool fails or is denied, the agent reports it once and carries on: memory never blocks the task. The core grows by about 30 tokens (now about 490 in the largest language, still under the 1,000 cap). Run `rubio setup` to receive it; `rubio doctor` reports older installs as out of date.
 - `rubio doctor` shows what each agent loads on every request (instructions file plus skill names and descriptions), warns above 6,000 tokens, and names the biggest skills. It is an estimate and leaves out MCP tools, plugins and the agent's own prompt.
 - `rubio setup` and `rubio remove` now also work with Codex CLI (`~/.codex/AGENTS.md`, skills in `~/.agents/skills`), OpenCode (`~/.config/opencode/AGENTS.md` and `skills`) and Gemini CLI (`~/.gemini/GEMINI.md` and `skills`), besides Claude Code and Cursor. Same rules: backup first, only the marker block and skills with the Rubio-IA marker are touched. Without `--agent`, every one of them found on the machine is configured.
